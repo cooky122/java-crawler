@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<GridPane hgap="10" vgap="10"
+          xmlns="http://javafx.com/javafx/21"
+          xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="crawler.view.MainWindowController">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20" />
+    </padding>
+
+    <columnConstraints>
+        <ColumnConstraints halignment="RIGHT" minWidth="100" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="250" />
+        <ColumnConstraints halignment="CENTER" minWidth="80" />
+    </columnConstraints>
+
+    <VBox spacing="5" alignment="TOP_CENTER" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.rowSpan="2">
+        <Button text="로그인" prefWidth="60"/>
+    </VBox>
+
+    <Label text="검색 키워드:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+
+    <TextField fx:id="keywordField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+    <Label text="포함 데이터:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+
+    <HBox spacing="10" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="1">
+        <CheckBox fx:id="idCheckBox" text="아이디"/>
+        <CheckBox fx:id="followerCheckBox" text="팔로워 수"/>
+        <CheckBox fx:id="bioCheckBox" text="소개글"/>
+    </HBox>
+
+    <Button fx:id="startButton" text="크롤링 시작" onAction="#handleStartButton" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+
+    <ProgressBar fx:id="crawlingProgressBar" progress="0.0" prefWidth="Infinity"
+                 GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.columnSpan="2" />
+
+    <TextArea fx:id="logTextArea"
+              wrapText="true" prefRowCount="5" editable="false"
+              GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.columnSpan="2" />
+
+    <rowConstraints>
+        <RowConstraints />
+        <RowConstraints />
+        <RowConstraints />
+        <RowConstraints />
+        <RowConstraints minHeight="100" />
+    </rowConstraints>
+
+</GridPane>
