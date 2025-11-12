@@ -7,7 +7,7 @@
 <GridPane hgap="10" vgap="10"
           xmlns="http://javafx.com/javafx/21"
           xmlns:fx="http://javafx.com/fxml/1"
-          fx:controller="crawler.view.LoginSettingController">
+          fx:controller="crawler.controller.LoginSettingController">
 
     <padding>
         <Insets top="20" right="20" bottom="20" left="20" />
