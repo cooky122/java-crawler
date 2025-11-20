@@ -28,14 +28,13 @@ public class LoginService {
     public void createSessionFile() {
         try (Playwright playwright = Playwright.create()) {
             Browser browser = playwright.chromium().launch(
-                new BrowserType.LaunchOptions().setHeadless(false)
+                new BrowserType.LaunchOptions().setHeadless(true)
             );
-//                Browser browser = playwright.chromium().launch();
+
             BrowserContext context = browser.newContext();
-            Page page = browser.newPage();
+            Page page = context.newPage();
 
             try {
-                System.out.println("인스타그램 로그인 페이지로 이동합니다...");
                 page.navigate("https://www.instagram.com/accounts/login/");
 
                 page.fill("input[name='username']", id);
@@ -46,16 +45,13 @@ public class LoginService {
                 Locator notNowButton = page.locator("div[role='button']").first();
                 notNowButton.waitFor(new Locator.WaitForOptions().setTimeout(60000)); // 60초 대기
 
-                System.out.println("로그인 성공! '나중에 하기' 버튼 클릭 시도...");
                 notNowButton.click();
 
                 context.storageState(new BrowserContext.StorageStateOptions().setPath(Paths.get("instagram-session.json")));
-
-                System.out.println("🎉 성공: 로그인 세션이 " + "instagram-session.json" + " 파일로 저장되었습니다.");
+                page.waitForTimeout(5000);
 
             } catch (Exception e) {
-                System.out.println("로그인 또는 세션 저장 중 문제가 발생했습니다.");
-                e.printStackTrace();
+                throw new IllegalArgumentException("로그인 세션파일 생성 중 에러 발생");
             }
         }
     }
