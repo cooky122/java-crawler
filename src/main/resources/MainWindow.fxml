@@ -38,21 +38,25 @@
     <Label text="포함 데이터:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
 
     <HBox spacing="10" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="1">
-        <CheckBox fx:id="idCheckBox" text="아이디"/>
         <CheckBox fx:id="followerCheckBox" text="팔로워 수"/>
         <CheckBox fx:id="bioCheckBox" text="소개글"/>
     </HBox>
 
-    <Button fx:id="startButton" text="크롤링 시작" onAction="#handleStartButton" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+    <Label text="데이터 수:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+
+    <TextField fx:id="dataNumber" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+    <Button fx:id="startButton" text="크롤링 시작" onAction="#handleStartButton" GridPane.columnIndex="0" GridPane.rowIndex="3" />
 
     <ProgressBar fx:id="crawlingProgressBar" progress="0.0" prefWidth="Infinity"
-                 GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.columnSpan="2" />
+                 GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.columnSpan="2" />
 
     <TextArea fx:id="logTextArea"
               wrapText="true" prefRowCount="5" editable="false"
-              GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.columnSpan="2" />
+              GridPane.columnIndex="1" GridPane.rowIndex="5" GridPane.columnSpan="2" />
 
     <rowConstraints>
+        <RowConstraints />
         <RowConstraints />
         <RowConstraints />
         <RowConstraints />
