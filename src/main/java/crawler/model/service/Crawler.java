@@ -23,9 +23,29 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Playwright를 사용하여 인스타그램 크롤링 작업을 수행하는 서비스 클래스입니다.
+ * <p>
+ * 이 클래스는 브라우저 초기화, 로그인, 해시태그 검색, 게시물 순회, 프로필 정보 수집,
+ * 그리고 결과 엑셀 저장을 포함한 전체 크롤링 프로세스를 제어합니다.
+ */
 public class Crawler {
     CrawlerUtils crawlerUtils = new CrawlerUtils();
 
+    /**
+     * 주어진 로그인 정보와 크롤링 옵션을 바탕으로 크롤링 작업을 시작합니다.
+     * <p>
+     * 1. Playwright 브라우저를 실행하고 인스타그램에 로그인합니다.<br>
+     * 2. 지정된 해시태그 검색 페이지로 이동합니다.<br>
+     * 3. 게시물을 순회하며 프로필 정보를 수집합니다.<br>
+     * 4. 수집된 데이터를 엑셀 파일로 내보냅니다.
+     *
+     * @param loginInfo 로그인 정보 저장 객체.
+     * @param crawlingOption 수집할 키워드 및 목표 데이터 개수 등을 저장한 객체.
+     * @param crawlerCallback 진행 상황 로그를 UI로 전달하기 위한 콜백 인터페이스.
+     * @throws PlaywrightException 브라우저 실행 또는 탐색 중 오류가 발생한 경우.
+     * @throws RuntimeException 엑셀 파일 저장 중 입출력 오류가 발생한 경우.
+     */
     public void startCrawling(LoginInfo loginInfo, CrawlingOption crawlingOption,
                               CrawlerCallback crawlerCallback) {
         CrawlerUtils crawlerUtils = new CrawlerUtils();
@@ -70,6 +90,19 @@ public class Crawler {
         }
     }
 
+    /**
+     * 해시태그 검색 결과 페이지에서 게시물을 순회하며 프로필 정보를 수집합니다.
+     * <p>
+     * 스크롤을 내려(End 키 입력) 새로운 게시물을 로드하고, 중복되지 않은 게시물 링크를 수집합니다.
+     * 각 게시물의 작성자 프로필 페이지로 이동하여 사용자 이름, 팔로워 수, 프로필 설명을 추출합니다.
+     * 목표 데이터 개수에 도달하거나, 더 이상 새로운 게시물이 로드되지 않을 때까지 반복합니다.
+     *
+     * @param context 새 페이지를 생성하기 위한 브라우저 컨텍스트.
+     * @param page 현재 스크롤 및 탐색 중인 메인 페이지.
+     * @param colectedProfile 수집된 프로필 정보를 저장할 리스트.
+     * @param crawlingOption 수집할 키워드 및 목표 데이터 개수 등을 저장한 객체.
+     * @param crawlerCallback 진행 상황 로그를 UI로 전달하기 위한 콜백 인터페이스.
+     */
     private void collectProfileInfo(BrowserContext context, Page page,
                                     List<ProfileInfo> colectedProfile, CrawlingOption crawlingOption,
                                     CrawlerCallback crawlerCallback) {

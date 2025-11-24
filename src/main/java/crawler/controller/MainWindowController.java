@@ -18,6 +18,11 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
+/**
+ * 크롤링을 진행하는 메인 컨트롤러입니다.
+ * <p>
+ * 키워드, 크롤링 옵션, 크롤링 데이터 수를 입력하고 시작버튼을 클릭해 크롤링을 진행합니다.
+ */
 public class MainWindowController {
 
     private LoginInfo loginInfo;
@@ -88,6 +93,11 @@ public class MainWindowController {
                 });
     }
 
+    /**
+     * 사용자 아이디, 비밀번호가 저장된 loginInfo 객체를 이 클래스의 loginInfo 필드에 저장합니다.
+     * <p>
+     * @param loginInfo 아이디, 비밀번호가 저장된 객체입니다.
+     */
     public void saveLoginInfo(LoginInfo loginInfo) {
         this.loginInfo = loginInfo;
     }
