@@ -23,7 +23,7 @@ import java.util.Set;
 
 public class Crawler {
 
-    public void startCrawling(LoginInfo loginInfo, CrawlingOption crawlingOption, CrawlerCallback crawlerCallback, String savePath) {
+    public void startCrawling(LoginInfo loginInfo, CrawlingOption crawlingOption, CrawlerCallback crawlerCallback) {
         CrawlerUtils crawlerUtils = new CrawlerUtils();
 
         try (Playwright playwright = Playwright.create()) {
@@ -132,9 +132,6 @@ public class Crawler {
                                     new ProfileInfo(authorUsername, follerCount, biography)
                                 );
 
-                                int progressPercent = (colectedProfile.size() / crawlingOption.dataCount()) * 100;
-                                crawlerCallback.onProgress(progressPercent);
-
                             } catch (Exception e) {
                                 crawlerCallback.onLog("처리 중 오류" + e);
                             } finally {
@@ -149,7 +146,7 @@ public class Crawler {
                 browser.close();
 
                 ExportExcel exportExcel = new ExportExcel();
-                exportExcel.exportProfilesToExcel(colectedProfile, savePath, crawlingOption.keyword());
+                exportExcel.exportProfilesToExcel(colectedProfile, crawlingOption.keyword());
 
             } catch (Exception e) {
                 e.printStackTrace();
