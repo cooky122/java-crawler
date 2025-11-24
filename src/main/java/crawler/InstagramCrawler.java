@@ -1,7 +1,12 @@
 package crawler;
 
+import crawler.controller.LoginSettingController;
+import crawler.controller.MainWindowController;
+import crawler.model.dto.LoginInfo;
+import crawler.util.CrawlerUtils;
 import java.io.IOException;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -12,23 +17,40 @@ import javafx.stage.Stage;
 public class InstagramCrawler extends Application{
 
     @Override
-    public void start(Stage mainStage) {
+    public void start(Stage primaryStage) {
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/MainWindow.fxml"));
+            FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("/LoginSetting.fxml"));
+            Parent loginRoot = loginLoader.load();
+            LoginSettingController loginController = loginLoader.getController();
 
-            Parent root = loader.load();
-            Scene scene = new Scene(root);
+            Scene loginScene = new Scene(loginRoot);
 
-            mainStage.setTitle("Instagram Crawler");
-            mainStage.setScene(scene);
-            mainStage.show();
+            Stage loginStage = new Stage();
+            loginStage.setTitle("Login");
+            loginStage.setScene(loginScene);
 
-        } catch (IOException e) {
-            e.printStackTrace();
+            loginStage.showAndWait();
 
-            Alert alertWindow = new Alert(AlertType.ERROR);
-            alertWindow.setTitle("시작 오류");
+            LoginInfo loginInfo = loginController.getLoginInfo();
+
+            if (loginInfo == null) {
+                return;
+            }
+
+            FXMLLoader mainLoader = new FXMLLoader(getClass().getResource("/MainWindow.fxml"));
+            Parent mainRoot = mainLoader.load();
+
+            MainWindowController mainWindowController = mainLoader.getController();
+            mainWindowController.saveLoginInfo(loginInfo);
+
+            Scene mainScene = new Scene(mainRoot);
+            primaryStage.setScene(mainScene);
+            primaryStage.setTitle("Instagram Crawler");
+            primaryStage.show();
+
+        } catch (IllegalAccessError | IOException e) {
+            CrawlerUtils.showAlert(Alert.AlertType.ERROR, e.getMessage());
         }
     }
 
