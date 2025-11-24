@@ -6,6 +6,7 @@ import crawler.model.dto.LoginInfo;
 import crawler.model.service.Crawler;
 import crawler.model.service.CrawlerCallback;
 import crawler.util.CrawlerUtils;
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -69,6 +70,10 @@ public class MainWindowController {
                         }
 
                         if(exceptionCause instanceof com.microsoft.playwright.PlaywrightException) {
+                            CrawlerUtils.showAlert(Alert.AlertType.ERROR, exceptionCause.getMessage());
+                        }
+
+                        if(exceptionCause instanceof IOException) {
                             CrawlerUtils.showAlert(Alert.AlertType.ERROR, exceptionCause.getMessage());
                         }
                     });
