@@ -153,8 +153,9 @@ public class Crawler {
                                 new ProfileInfo(authorUsername, follerCount, biography)
                         );
 
+                        crawlerCallback.onLog(crawlingOption.dataCount() + "중 " + colectedProfile.size() + "개 처리\n");
                     } catch (Exception e) {
-                        crawlerCallback.onLog("처리 중 오류" + e);
+                        crawlerCallback.onLog("처리 중 오류" + e + "\n");
                     }
 
                     crawlerUtils.randomSleep(page, 3, 5);
