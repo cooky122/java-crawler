@@ -10,148 +10,156 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Page.NavigateOptions;
 import com.microsoft.playwright.Page.WaitForSelectorOptions;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import crawler.model.dto.CrawlingOption;
 import crawler.model.dto.LoginInfo;
 import crawler.model.dto.ProfileInfo;
 import crawler.util.CrawlerUtils;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 public class Crawler {
+    CrawlerUtils crawlerUtils = new CrawlerUtils();
 
-    public void startCrawling(LoginInfo loginInfo, CrawlingOption crawlingOption, CrawlerCallback crawlerCallback) {
+    public void startCrawling(LoginInfo loginInfo, CrawlingOption crawlingOption,
+                              CrawlerCallback crawlerCallback) {
         CrawlerUtils crawlerUtils = new CrawlerUtils();
 
         try (Playwright playwright = Playwright.create()) {
             Browser browser = playwright.chromium().launch(
-                new BrowserType.LaunchOptions().setHeadless(false)
+                    new BrowserType.LaunchOptions().setHeadless(false)
             );
 
             BrowserContext context = browser.newContext();
             Page page = context.newPage();
 
-            try {
-                page.navigate("https://www.instagram.com/");
+            page.navigate("https://www.instagram.com/");
 
-                page.fill("input[name='username']", loginInfo.id());
-                page.fill("input[name='password']", loginInfo.password());
+            page.fill("input[name='username']", loginInfo.id());
+            page.fill("input[name='password']", loginInfo.password());
 
-                page.click("button[type='submit']");
+            page.click("button[type='submit']");
 
-                page.waitForSelector("[aria-label='홈']", new WaitForSelectorOptions().setTimeout(10000));
+            page.waitForSelector("[aria-label='홈']",
+                    new WaitForSelectorOptions().setTimeout(10000));
 
-                page.waitForLoadState(LoadState.NETWORKIDLE);
-                crawlerUtils.randomSleep(page, 3, 5);
+            page.waitForLoadState(LoadState.NETWORKIDLE);
+            crawlerUtils.randomSleep(page, 3, 5);
 
-//                Locator notNowButton = page.locator("div[role='button']").first();
-//                notNowButton.waitFor(new Locator.WaitForOptions().setTimeout(60000));
+            page.navigate("https://www.instagram.com/explore/tags/" + crawlingOption.keyword()
+                    + "/");
+            page.waitForLoadState(LoadState.NETWORKIDLE);
 
-                page.navigate("https://www.instagram.com/explore/tags/"+crawlingOption.keyword()+"/");
-                page.waitForLoadState(LoadState.NETWORKIDLE);
+            List<ProfileInfo> colectedProfile = new ArrayList<>();
 
-                List<ProfileInfo> colectedProfile = new ArrayList<>();
-                Set<String> collectedPostsUrl = new HashSet<>();
-                int reloadCount = 0;
+            collectProfileInfo(context, page, colectedProfile, crawlingOption, crawlerCallback);
+            browser.close();
 
-                while(collectedPostsUrl.size() < crawlingOption.dataCount()) {
-                    if(reloadCount >= 5) {
-                        break;
-                    }
+            ExportExcel exportExcel = new ExportExcel();
+            exportExcel.exportProfilesToExcel(colectedProfile, crawlingOption.keyword());
 
-                    page.keyboard().press("End");
-                    page.waitForLoadState(LoadState.NETWORKIDLE);
-                    crawlerUtils.randomSleep(page, 3, 5);
+        } catch (PlaywrightException e) {
+            throw new PlaywrightException("Playwright 실행 오류: " + e.getMessage());
+        } catch (IOException e) {
+            throw new RuntimeException("파일 입출력 오류: " + e.getMessage());
+        }
+    }
 
-                    List<Locator> currentPageLinks = page.locator("a[href^='/p/']").all();
-                    List<String> newFoundPageLinks = new ArrayList<>();
+    private void collectProfileInfo(BrowserContext context, Page page,
+                                    List<ProfileInfo> colectedProfile, CrawlingOption crawlingOption,
+                                    CrawlerCallback crawlerCallback) {
+        Set<String> collectedPostsUrl = new HashSet<>();
+        int reloadCount = 0;
 
-                    if (currentPageLinks.isEmpty()) {
-                        break;
-                    }
-
-                    for(Locator link : currentPageLinks) {
-                        String href = link.getAttribute("href");
-
-                        if (!collectedPostsUrl.contains(href)) {
-                            collectedPostsUrl.add(href);
-                            newFoundPageLinks.add(href);
-                        }
-                    }
-
-                    if (newFoundPageLinks.isEmpty()) {
-                        reloadCount++;
-                    }
-                    else {
-                        reloadCount = 0;
-
-                        for (String postUrlSuffix : newFoundPageLinks) {
-                            if (colectedProfile.size() >= crawlingOption.dataCount()) {
-                                break;
-                            }
-
-                            String postUrl = "https://www.instagram.com" + postUrlSuffix;
-                            Page postPage = context.newPage();
-                            Page profilePage = context.newPage();
-
-                            try {
-//                                postPage = context.newPage();
-                                postPage.navigate(postUrl);
-                                page.waitForLoadState(LoadState.NETWORKIDLE);
-                                crawlerUtils.randomSleep(page, 3, 5);
-
-                                Locator authorLink = postPage.locator("a[role='link']").first();
-//                                authorLink.waitFor(new WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000));
-
-                                String authorProfileUrl = authorLink.getAttribute("href");
-                                String authorUsername = authorLink.innerText();
-
-//                                if (authorProfileUrl.isEmpty()) {
-//                                    continue;
-//                                }
-
-//                                profilePage = context.newPage();
-                                profilePage.navigate("https://www.instagram.com"+authorProfileUrl, new NavigateOptions().setTimeout(10000));
-
-                                profilePage.locator("section h2").waitFor(new WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000));
-
-                                String follerCount = profilePage.locator("a[href$='/followers/'] span[title]").getAttribute("title");
-
-                                Locator baseLocator = profilePage.locator("div[role='button'] span");
-                                Locator moreButton = baseLocator.filter(new FilterOptions().setHasText("더 보기"));
-
-                                if (moreButton.isVisible()) {
-                                    moreButton.click();
-                                }
-                                String biography = profilePage.locator("div[role='button'] span").first().innerText();
-
-                                colectedProfile.add(
-                                    new ProfileInfo(authorUsername, follerCount, biography)
-                                );
-
-                            } catch (Exception e) {
-                                crawlerCallback.onLog("처리 중 오류" + e);
-                            } finally {
-                                postPage.close();
-                                profilePage.close();
-                            }
-
-                            crawlerUtils.randomSleep(page, 3, 5);
-                        }
-                    }
-                }
-                browser.close();
-
-                ExportExcel exportExcel = new ExportExcel();
-                exportExcel.exportProfilesToExcel(colectedProfile, crawlingOption.keyword());
-
-            } catch (Exception e) {
-                e.printStackTrace();
+        while (collectedPostsUrl.size() < crawlingOption.dataCount()) {
+            if (reloadCount >= 5) {
+                break;
             }
 
+            page.keyboard().press("End");
+            page.waitForLoadState(LoadState.NETWORKIDLE);
+            crawlerUtils.randomSleep(page, 3, 5);
+
+            List<Locator> currentPageLinks = page.locator("a[href^='/p/']").all();
+            List<String> newFoundPageLinks = new ArrayList<>();
+
+            if (currentPageLinks.isEmpty()) {
+                break;
+            }
+
+            for (Locator link : currentPageLinks) {
+                String href = link.getAttribute("href");
+
+                if (!collectedPostsUrl.contains(href)) {
+                    collectedPostsUrl.add(href);
+                    newFoundPageLinks.add(href);
+                }
+            }
+
+            if (newFoundPageLinks.isEmpty()) {
+                reloadCount++;
+            } else {
+                reloadCount = 0;
+
+                for (String postUrlSuffix : newFoundPageLinks) {
+                    if (colectedProfile.size() >= crawlingOption.dataCount()) {
+                        break;
+                    }
+
+                    String postUrl = "https://www.instagram.com" + postUrlSuffix;
+                    Page postPage = context.newPage();
+                    Page profilePage = context.newPage();
+
+                    try {
+                        postPage.navigate(postUrl);
+                        page.waitForLoadState(LoadState.NETWORKIDLE);
+                        crawlerUtils.randomSleep(page, 3, 5);
+
+                        Locator authorLink = postPage.locator("a[role='link']").first();
+
+                        String authorProfileUrl = authorLink.getAttribute("href");
+                        String authorUsername = authorLink.innerText();
+
+                        profilePage.navigate(
+                                "https://www.instagram.com" + authorProfileUrl,
+                                new NavigateOptions().setTimeout(10000));
+
+                        profilePage.locator("section h2")
+                                .waitFor(new WaitForOptions()
+                                        .setState(WaitForSelectorState.VISIBLE)
+                                        .setTimeout(5000));
+
+                        String follerCount = profilePage
+                                .locator("a[href$='/followers/'] span[title]")
+                                .getAttribute("title");
+
+                        Locator baseLocator = profilePage.locator("div[role='button'] span");
+                        Locator moreButton = baseLocator
+                                .filter(new FilterOptions().setHasText("더 보기"));
+
+                        if (moreButton.isVisible()) {
+                            moreButton.click();
+                        }
+                        String biography = profilePage.locator("div[role='button'] span")
+                                .first()
+                                .innerText();
+
+                        colectedProfile.add(
+                                new ProfileInfo(authorUsername, follerCount, biography)
+                        );
+
+                    } catch (Exception e) {
+                        crawlerCallback.onLog("처리 중 오류" + e);
+                    }
+
+                    crawlerUtils.randomSleep(page, 3, 5);
+                }
+            }
         }
     }
 }
