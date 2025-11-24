@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.List;
 
 public class ExportExcel {
-    public void exportProfilesToExcel(List<ProfileInfo> profileInfos, String filePath, String keyword) throws IOException {
+    public void exportProfilesToExcel(List<ProfileInfo> profileInfos, String keyword) throws IOException {
 
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("CrawlingData_" + keyword);
@@ -38,10 +38,7 @@ public class ExportExcel {
                 sheet.autoSizeColumn(i);
             }
 
-            if (filePath.isEmpty()) {
-                filePath = "crawlingData";
-            }
-            try (FileOutputStream fileOut = new FileOutputStream(filePath)) {
+            try (FileOutputStream fileOut = new FileOutputStream("crawlingData")) {
                 workbook.write(fileOut);
             }
         }
